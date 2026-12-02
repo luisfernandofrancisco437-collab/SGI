@@ -21455,7 +21455,7 @@ window.importarLeadsPublicosPendentes=function(){return false;};
   function mount(){
     if(!doc)return;
     var button=element('btn-sincronizar-site');
-    if(button){button.textContent='🌐 Conferir site';button.title='Consultar a confirmação do catálogo público. As publicações são automáticas no servidor.';}
+    if(button){button.textContent='🌐 Conferir site';button.title='Consultar anúncios públicos sem enviar alterações locais.';}
     var host=element('crm-site-sync-status');
     if(!host&&button&&button.parentElement){host=doc.createElement('span');host.id='crm-site-sync-status';host.className='crm-site-sync-status';host.setAttribute('role','status');host.setAttribute('aria-live','polite');button.parentElement.appendChild(host);}
     if(host){host.textContent=s.message;host.dataset.state=s.status;host.style.color=s.status==='confirmed'?'#166534':s.status==='error'?'#B91C1C':'#475569';host.hidden=!context().allowed;}
@@ -21522,7 +21522,7 @@ window.importarLeadsPublicosPendentes=function(){return false;};
   }
   function run(generation,c,attempt){var job=c?readCatalog(generation,c,attempt):check(generation);s.job=job;job.finally(function(){if(s.job===job)s.job=null;});return job;}
   function schedule(){
-    var generation=invalidate(),c=context();
+    if(root.CRM_PERSONAL_LOCAL)return false;var generation=invalidate(),c=context();
     if(!c.allowed){setStatus('unavailable','Este site público não está vinculado à empresa/sessão atual.');return false;}
     setStatus('saving','Salvando no CRM; aguardando confirmação do servidor…');
     s.timer=root.setTimeout(function(){s.timer=null;run(generation);},250);return true;
@@ -21530,7 +21530,15 @@ window.importarLeadsPublicosPendentes=function(){return false;};
   async function manual(silent){
     // The old header button remains administrator-only; this never sends data.
     if(typeof root.authExigirAdmin!=='function'||!root.authExigirAdmin())return false;
-    var generation=invalidate(),ok=await run(generation);
+    var generation=invalidate(),ok=false;
+    try{
+      var response=await root.fetch(endpoint,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw Error();
+      var catalog=await response.json();
+      if(catalog.schemaVersion!==1||catalog.site!==site||!Array.isArray(catalog.items))throw Error();
+      if(s.generation!==generation)return false;
+      s.message='Catálogo público consultado: '+catalog.items.length+' anúncio(s). Alterações locais não são publicadas por esta consulta.';ok=true;
+    }catch(e){if(s.generation!==generation)return false;s.message='Não foi possível consultar o catálogo público agora. Tente novamente. Seus dados locais não foram alterados.';}
     if(!silent)notify(s.message,!ok);return ok;
   }
   function publicUrl(im){return 'https://corretorluisfernando.com.br/imovel/'+encodeURIComponent(String(im&&im.codigo||'').trim().toUpperCase())+'/';}
@@ -21538,7 +21546,7 @@ window.importarLeadsPublicosPendentes=function(){return false;};
     var host=element('mi-seo-painel');if(!host||!im)return false;s.lastProperty=im;
     var c=context(),code=String(im.codigo||'').trim().toUpperCase(),entry=s.items.find(function(item){return String(item.codigo).trim().toUpperCase()===code;});
     var confirmed=c.allowed&&s.confirmed&&s.owner===c.owner&&s.sourceRevision>=c.revision&&Number(c.state.pending)===0;
-    var text=!c.allowed?'Este site não está vinculado à empresa/sessão atual.':!confirmed?s.message:entry?'Cadastro confirmado na fonte pública do site.':im.publicarNoSite===false?'Este imóvel não consta na fonte pública do site, conforme sua configuração.':'Este imóvel ainda não foi confirmado no catálogo público.';
+    var text=root.CRM_PERSONAL_LOCAL?'O cadastro neste navegador é local. Use Conferir site para consultar o catálogo público.':!c.allowed?'Este site não está vinculado à empresa/sessão atual.':!confirmed?s.message:entry?'Cadastro confirmado na fonte pública do site.':im.publicarNoSite===false?'Este imóvel não consta na fonte pública do site, conforme sua configuração.':'Este imóvel ainda não foi confirmado no catálogo público.';
     host.dataset.siteCode=code;while(host.firstChild)host.removeChild(host.firstChild);
     var title=doc.createElement('h3');title.textContent='🌐 Publicação automática no site';title.style.margin='0 0 12px';host.appendChild(title);
     var state=doc.createElement('p');state.textContent=text;state.setAttribute('role','status');host.appendChild(state);
