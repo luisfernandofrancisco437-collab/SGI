@@ -21532,7 +21532,7 @@ window.importarLeadsPublicosPendentes=function(){return false;};
     if(typeof root.authExigirAdmin!=='function'||!root.authExigirAdmin())return false;
     var generation=invalidate(),ok=false;
     try{
-      var response=await root.fetch(endpoint,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      var response=await root.fetch('https://corretorluisfernando.com.br/catalog.json',{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
       if(!response.ok)throw Error();
       var catalog=await response.json();
       if(catalog.schemaVersion!==1||catalog.site!==site||!Array.isArray(catalog.items))throw Error();
@@ -21554,7 +21554,36 @@ window.importarLeadsPublicosPendentes=function(){return false;};
     var info=doc.createElement('p');info.textContent='Observações internas não são publicadas. A confirmação da fonte não representa indexação ou posição garantida nos buscadores.';info.style.fontSize='.78rem';host.appendChild(info);
     if(c.allowed&&!confirmed&&request!==false&&!s.timer&&!s.job)schedule();return confirmed&&!!entry;
   }
-  root.crmAgendarSincronizacaoSite=schedule;
+  
+  const pendingKey='crm-personal-publication-pending-v1';
+  let sending=false;
+  async function publish(){
+    if(sending||!localStorage.getItem(pendingKey)||!root.CRMAuth?.current()||root.CRMAuth.current().role!=='admin'||!root.DB?.imoveis?.length||root._DB_CARREGAMENTO_PENDENTE)return;
+    sending=true;
+    const ticket=localStorage.getItem(pendingKey);
+    try{
+      const keys='codigo tipo cidade bairro cond descricaoPublica disp op valor valorVenda area quartos suites banheiros vagas iptu condominio_val cadastradoEm data statusVenda statusLocacao fotos'.split(' ');
+      const rows=root.DB.imoveis.map(i=>i.publicarNoSite===false||i.archived||i.deleted?{publicarNoSite:false}:Object.fromEntries(keys.map(k=>[k,i[k]])));
+      const r=await fetch('http://127.0.0.1:48736/catalog',{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-CRM-Personal':'1'},body:JSON.stringify(rows),signal:AbortSignal.timeout(240000)});
+      if(!r.ok)throw Error();
+      const result=await r.json();if(!result.revision)throw Error();
+      if(localStorage.getItem(pendingKey)===ticket)localStorage.removeItem(pendingKey);
+      notify('Catálogo enviado ao GitHub. Aguarde a publicação e use Conferir site.',false);
+    }catch(e){if(!sessionStorage.getItem(pendingKey)){notify('Publicação pendente. Confira o sincronizador local e permita a conexão à rede local no navegador.',true);sessionStorage.setItem(pendingKey,'1')}}
+    finally{sending=false}
+  }
+  root.crmAgendarSincronizacaoSite=function(){localStorage.setItem(pendingKey,crypto.randomUUID());sessionStorage.removeItem(pendingKey);setTimeout(publish,1500)};
+  setInterval(publish,60000);
+  const repair=setInterval(function(){
+    if(!root.CRMAuth?.current()||!root.DB?.imoveis?.length||root._DB_CARREGAMENTO_PENDENTE)return;
+    clearInterval(repair);
+    const i=root.DB.imoveis.find(x=>String(x.codigo).toUpperCase()==='CA1625');
+    if(i&&i.op==='Locação'&&Number(i.valor)===595000&&!Number(i.valorVenda)&&!localStorage.getItem('ca1625-sale-fixed')){
+      i.op='Venda';i.valorVenda=595000;i.statusVenda='Disponível';i.statusLocacao='Suspensa';
+      if(root.salvarDB()!==false)localStorage.setItem('ca1625-sale-fixed','1');
+    }
+    publish();
+  },2500);
   root.sincronizarSitePublico=manual;
   root.crmRenderSeoImovel=renderProperty;
   if(root.addEventListener){root.addEventListener('online',schedule);root.addEventListener('focus',function(){var c=context();mount();if(c.allowed&&(!s.confirmed||s.owner!==c.owner||s.sourceRevision<c.revision))schedule();});}
