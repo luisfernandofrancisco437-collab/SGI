@@ -3344,7 +3344,7 @@ header.crm-app-header{display:grid;grid-template-columns:auto minmax(280px,1fr) 
           <select id="c-origem-lead">
             <option value="">Selecione...</option>
             <option>Instagram</option><option>Facebook</option><option>Imobiliária</option>
-            <option>Indicação</option><option>Presencial</option><option>Marketplace</option><option>Prospecção do corretor</option>
+            <option>Indicação</option><option>Presencial</option><option>Marketplace</option><option>Prospecção do corretor</option><option>Site pessoal</option>
           </select>
         </div>
         <div class="full">
@@ -3507,7 +3507,7 @@ header.crm-app-header{display:grid;grid-template-columns:auto minmax(280px,1fr) 
           <select id="n-origem-lead">
             <option value="">Selecione...</option>
             <option>Instagram</option><option>Facebook</option><option>Imobiliária</option>
-            <option>Indicação</option><option>Presencial</option><option>Marketplace</option><option>Prospecção do corretor</option>
+            <option>Indicação</option><option>Presencial</option><option>Marketplace</option><option>Prospecção do corretor</option><option>Site pessoal</option>
           </select>
         </div>
         <div><label>Minha Participação <span class="req">*</span></label>
@@ -14023,7 +14023,7 @@ function crmAdicionarTagContato(){
   toast(existente?"TAG selecionada.":"TAG criada e selecionada.");
 }
 
-var CRM_ORIGENS_LEAD = ["Instagram","Facebook","Imobiliária","Indicação","Presencial","Marketplace","Prospecção do corretor"];
+var CRM_ORIGENS_LEAD = ["Instagram","Facebook","Imobiliária","Indicação","Presencial","Marketplace","Prospecção do corretor","Site pessoal"];
 function crmOrigemLeadValor(valor) {
   valor = String(valor || "").trim();
   var chave = valor.normalize ? valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : valor.toLowerCase();
@@ -17849,7 +17849,7 @@ function perfilContatoDoNegocio(n){
   })||null;
 }
 function perfilOrigemLead(n,c){
-  var permitidas=['Instagram','Facebook','Imobiliária','Indicação','Presencial','Marketplace','Prospecção do corretor'];
+  var permitidas=['Instagram','Facebook','Imobiliária','Indicação','Presencial','Marketplace','Prospecção do corretor','Site pessoal'];
   var valores=[n&&n.origemLead,c&&c.origemLead,n&&n.origem,n&&n.canal,n&&n.portal,n&&n.fonte];
   for(var i=0;i<valores.length;i++){
     var v=String(valores[i]||'').trim();
