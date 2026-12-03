@@ -4611,7 +4611,7 @@ async function authBaixarIndexComUsuarios(silencioso) {
     toast("Não foi possível gerar o index.html com usuários.", true);
   }
 }
-function authAgendarDownloadUsuarios() {
+function authAgendarDownloadUsuarios() { return;
   // Alterações de usuários ficam no armazenamento de identidades, nunca em download automático.
   return;
   if (!authExigirAdmin()) return;
@@ -4671,7 +4671,7 @@ async function authSalvarUsuario() {
   var id = document.getElementById("admin-user-id").value;
   var name = document.getElementById("admin-user-name").value.trim();
   var username = document.getElementById("admin-user-login").value.trim().toLowerCase();
-  if(username.indexOf("@")>=0){toast("E-mails são administrados no painel centralizado do servidor. Para acesso local, informe um nome de usuário.",true);return;}
+
   var password = document.getElementById("admin-user-password").value;
   var role = document.getElementById("admin-user-role").value;
   var active = document.getElementById("admin-user-active").value === "true";
