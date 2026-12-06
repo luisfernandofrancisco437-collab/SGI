@@ -1673,7 +1673,8 @@ header.crm-app-header{display:grid;grid-template-columns:auto minmax(280px,1fr) 
           <textarea id="f-obs" placeholder="Informações internas do imóvel e do atendimento. Este campo não será publicado."></textarea>
         </div>
         <div class="full" data-crm-site-field="1">
-          <label><input type="checkbox" id="f-publicar-no-site" checked> Disponibilizar este imóvel no site</label>
+          <label><input type="checkbox" id="f-publicar-no-site" aria-describedby="f-publicacao-ajuda"> Publicar no site</label>
+          <small id="f-publicacao-ajuda">Desmarcado: o imóvel fica somente no CRM. Se já estiver anunciado, será retirado do site após salvar e sincronizar.</small>
           <label for="f-descricao-publica" style="margin-top:10px">Descrição pública do imóvel (opcional)</label>
           <textarea id="f-descricao-publica" maxlength="6000" placeholder="Digite somente informações autorizadas para aparecer no anúncio público."></textarea>
           <small style="color:#64748b">A publicação automática usa os dados públicos do imóvel. Proprietário, telefone e observações internas não são publicados.</small>
@@ -3452,7 +3453,8 @@ header.crm-app-header{display:grid;grid-template-columns:auto minmax(280px,1fr) 
         </div>
         <div class="full"><label>Observações internas (não publicadas)</label><textarea id="mi-obs" placeholder="Informações internas. Este campo não será publicado."></textarea></div>
         <div class="full" data-crm-site-field="1">
-          <label><input type="checkbox" id="mi-publicar-no-site" checked> Disponibilizar este imóvel no site</label>
+          <label><input type="checkbox" id="mi-publicar-no-site" aria-describedby="mi-publicacao-ajuda"> Publicar no site</label>
+          <small id="mi-publicacao-ajuda">Desmarcado: o imóvel fica somente no CRM. Se já estiver anunciado, será retirado do site após salvar e sincronizar.</small>
           <label for="mi-descricao-publica" style="margin-top:10px">Descrição pública do imóvel (opcional)</label>
           <textarea id="mi-descricao-publica" maxlength="6000" placeholder="Digite somente informações autorizadas para aparecer no anúncio público."></textarea>
           <small style="color:#64748b">As observações internas permanecem privadas. A retirada do site não exclui o cadastro do CRM.</small>
@@ -7862,7 +7864,7 @@ async function salvarImovel() {
     bairro:crmLocalizacaoCanonica("bairro",campos.bairro), cidade:crmLocalizacaoCanonica("cidade",campos.cidade), tipo:campos.tipo,
     valor:parseMoeda(campos.valor), valorVenda:crmImovelOperacaoDupla(campos.op) ? parseMoeda(campos.valorVenda) : (campos.op === "Venda" ? parseMoeda(campos.valor) : 0), op:campos.op, disp:campos.disp,
     cond:crmLocalizacaoCanonica("condominio",g("f-cond")), obs:g("f-obs"), data:new Date().toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}),
-    publicarNoSite:document.getElementById("f-publicar-no-site") ? document.getElementById("f-publicar-no-site").checked : true,
+    publicarNoSite:document.getElementById("f-publicar-no-site")?.checked === true,
     descricaoPublica:g("f-descricao-publica"),
     area:g("f-area"), quartos:g("f-quartos"), suites:g("f-suites"),
     banheiros:g("f-banheiros"), vagas:g("f-vagas"), posicao:g("f-posicao"),
@@ -7905,7 +7907,7 @@ function limparFormImovel() {
   var fg = document.getElementById("f-foto-grid");
   if (fg) { fg.innerHTML=""; fg._fotos=[]; }
   var siteFlag = document.getElementById("f-publicar-no-site");
-  if (siteFlag) siteFlag.checked = true;
+  if (siteFlag) siteFlag.checked = false;
   var siteDescription = document.getElementById("f-descricao-publica");
   if (siteDescription) siteDescription.value = "";
   toggleValorVendaCadastro();
